@@ -46,10 +46,10 @@ function Logo({ small }) {
   return (
     <a href="#topo" className={'logo' + (small ? ' small' : '')} aria-label="Horizon Electrical">
       <svg viewBox="0 0 120 64" aria-hidden="true">
-        <rect x="26" y="4" width="15" height="54" fill="#F8F9FA" />
-        <rect x="79" y="4" width="15" height="54" fill="#F8F9FA" />
-        <rect x="41" y="26" width="38" height="9" fill="#F8F9FA" />
-        <path d="M2 54C32 20 78 14 118 26 74 22 36 30 2 54z" fill="#F4A261" />
+        <polygon points="34,4 50,4 38,58 22,58" fill="#FFFFFF" />
+        <polygon points="78,4 94,4 82,58 66,58" fill="#FFFFFF" />
+        <polygon points="45,27 83,27 80,36 42,36" fill="#FFFFFF" />
+        <path d="M4 52L64 20 56 18 116 10 58 44 66 42z" fill="#00A8FF" />
       </svg>
       <span><b>HORIZON</b><em>ELECTRICAL</em></span>
     </a>
@@ -131,7 +131,7 @@ export default function App() {
         </nav>
         <header className="wrap hero">
           <div>
-            <p className="tag">Make your own horizon.</p>
+            <p className="tag">Powering your tomorrow.</p>
             <h1>Reparações elétricas residenciais no distrito de Bragança.</h1>
             <p className="lead">Diagnóstico, reparação e substituição de componentes elétricos em habitações, com orçamento prévio e trabalho garantido.</p>
             <div className="hero-cta"><a className="btn-cta" href="#pedido">Pedir orçamento</a><WaButton className="dark">WhatsApp</WaButton></div>
@@ -145,7 +145,7 @@ export default function App() {
         <section className="wrap"><h2 className="t">Serviços</h2>
           <div className="grid">{SERVICOS.map(([i, t, s]) => (
             <article key={t} className="svc">
-              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#F4A261" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[i]}</svg>
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#00A8FF" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[i]}</svg>
               <h3>{t}</h3><p>{s}</p>
             </article>))}
           </div>
