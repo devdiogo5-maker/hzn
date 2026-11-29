@@ -1,0 +1,12 @@
+{
+  "name": "horizon-electrical",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm run install:all && npm --prefix client run build",
+    "start": "npm --prefix server start"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "hzn-server",
+  "type": "module",
+  "scripts": { "start": "node index.js", "dev": "node --watch index.js" },
+  "dependencies": { "express": "^4.19.2", "nodemailer": "^6.9.14" }
+}
