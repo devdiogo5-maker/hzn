@@ -35,15 +35,28 @@ const saveLead = (lead) => (queue = queue.then(async () => {
 }));
 
 async function notify(lead) {
-  if (!process.env.SMTP_HOST || !process.env.NOTIFY_TO) return;
+  const subject = `Novo pedido: ${lead.tipo} (${lead.concelho})`;
+  const text = [
+    `Nome: ${lead.nome}`, `Telemóvel: ${lead.tel}`, `Concelho: ${lead.concelho}`, `Serviço: ${lead.tipo}`,
+    `Prazo: ${lead.urgencia}`, `Descrição: ${lead.descricao || '-'}`,
+    `WhatsApp: https://wa.me/${lead.tel.replace(/^\+/, '').replace(/^(?!351)/, '351')}`,
+  ].join('\n');
+  const to = (process.env.NOTIFY_TO || '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (!to.length) return;
   try {
-    const { default: nodemailer } = await import('nodemailer');
-    const t = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: +process.env.SMTP_PORT || 587, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
-    await t.sendMail({
-      from: process.env.SMTP_USER, to: process.env.NOTIFY_TO,
-      subject: `Novo pedido Horizon Electrical: ${lead.tipo} (${lead.concelho})`,
-      text: Object.entries(lead).map(([k, v]) => `${k}: ${v}`).join('\n'),
-    });
+    if (process.env.RESEND_API_KEY) { // recomendado no Railway (HTTP, sem SMTP)
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: process.env.MAIL_FROM || 'Horizon Electrical <onboarding@resend.dev>', to, subject, text }),
+      });
+      if (!r.ok) console.error('Resend falhou:', r.status, await r.text());
+      else console.log('Email enviado via Resend para', to.join(', '));
+    } else if (process.env.SMTP_HOST) {
+      const { default: nodemailer } = await import('nodemailer');
+      const t = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: +process.env.SMTP_PORT || 587, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
+      await t.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, subject, text });
+    }
   } catch (e) { console.error('Email falhou:', e.message); }
 }
 
@@ -83,7 +96,11 @@ app.get('/api/leads', async (req, res) => {
   try { res.json(JSON.parse(await fs.readFile(DB, 'utf8')).reverse()); } catch { res.json([]); }
 });
 
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/health', (req, res) => res.send('ok'));
 app.use(express.static(DIST));
 app.use((req, res) => res.sendFile(path.join(DIST, 'index.html')));
-app.listen(PORT, () => console.log(`HZN a correr em http://localhost:${PORT}`));
+app.listen(PORT, () => {
+  console.log(`Horizon Electrical a correr na porta ${PORT}`);
+  console.log('Email:', process.env.RESEND_API_KEY ? 'Resend ativo' : process.env.SMTP_HOST ? 'SMTP ativo' : 'DESATIVADO (sem RESEND_API_KEY)', '| NOTIFY_TO:', process.env.NOTIFY_TO ? 'definido' : 'EM FALTA');
+});

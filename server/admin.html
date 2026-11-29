@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Pedidos | Horizon Electrical</title>
+<style>
+body{margin:0;font:16px/1.5 Montserrat,system-ui,sans-serif;background:#0B0F14;color:#fff;padding:18px}
+main{max-width:720px;margin:0 auto}h1{font-size:22px}
+input,button{font:inherit;padding:12px;border-radius:8px;border:1.5px solid #374151;background:#121922;color:#fff}
+button{background:#00A8FF;color:#0B0F14;font-weight:700;border:0;cursor:pointer}
+.lead{background:#121922;border:1px solid #1f2937;border-radius:12px;padding:16px;margin:12px 0}
+.lead b{font-size:18px}.meta{color:#9CA3AF;font-size:13px}.urg{color:#00A8FF;font-weight:700}
+.acts{display:flex;gap:8px;margin-top:10px}.acts a{flex:1;text-align:center;padding:11px;border-radius:8px;background:#00A8FF;color:#0B0F14;font-weight:700;text-decoration:none}
+.acts a.w{background:transparent;color:#fff;border:1.5px solid #374151}
+</style></head><body><main>
+<h1>Pedidos recebidos</h1>
+<form id="f"><input id="t" type="password" placeholder="Chave de acesso" autocomplete="current-password"> <button>Entrar</button></form>
+<p id="m" class="meta"></p><div id="list"></div>
+</main><script>
+const $=(i)=>document.getElementById(i);
+async function load(token){
+  $('m').textContent='A carregar…';
+  const r=await fetch('/api/leads',{headers:{Authorization:'Bearer '+token}});
+  if(!r.ok){$('m').textContent='Chave inválida.';sessionStorage.removeItem('k');return}
+  sessionStorage.setItem('k',token);$('f').style.display='none';
+  const d=await r.json();$('m').textContent=d.length+' pedido(s)';$('list').replaceChildren();
+  for(const l of d){
+    const c=document.createElement('div');c.className='lead';
+    const num=l.tel.replace(/^\+/,'').replace(/^(?!351)/,'351');
+    const add=(tag,txt,cls)=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;c.appendChild(e);return e};
+    add('b',l.nome);add('div',l.tel+' · '+l.concelho);
+    const u=add('div',l.urgencia+' · '+l.tipo);if(/Urgente/.test(l.urgencia))u.className='urg';
+    if(l.descricao)add('div',l.descricao);
+    add('div',new Date(l.criadoEm).toLocaleString('pt-PT'),'meta');
+    const a=document.createElement('div');a.className='acts';
+    a.innerHTML='<a href="tel:+'+num+'">Ligar</a><a class="w" target="_blank" rel="noopener" href="https://wa.me/'+num+'">WhatsApp</a>';
+    c.appendChild(a);$('list').appendChild(c);
+  }
+}
+$('f').addEventListener('submit',(e)=>{e.preventDefault();load($('t').value.trim())});
+if(sessionStorage.getItem('k'))load(sessionStorage.getItem('k'));
+</script></body></html>

@@ -25,3 +25,13 @@ Dados do negócio (telefone, WhatsApp, email): topo de `client/src/App.jsx`.
 6. Em Settings, definir o Healthcheck Path como `/health`.
 
 Sem o volume, os leads perdem-se a cada novo deploy.
+
+## Receber os pedidos
+- **Painel:** `https://O-TEU-DOMINIO/admin` (pede o ADMIN_TOKEN) lista os pedidos com botões Ligar e WhatsApp.
+- **Email (recomendado: Resend):** criar conta em resend.com, gerar API key e definir `RESEND_API_KEY` e `NOTIFY_TO`. Para enviar a partir do teu domínio, adicionar o domínio no Resend, criar os registos DNS indicados e definir `MAIL_FROM`. Sem domínio verificado, o Resend só envia para o email da própria conta (suficiente para testar).
+- O Railway pode bloquear SMTP em planos gratuitos/Hobby, por isso o Resend é a opção mais segura.
+
+## Testar
+    curl -X POST http://localhost:3001/api/leads -H "Content-Type: application/json" \
+      -d '{"nome":"Teste","tel":"912345678","concelho":"Bragança","tipo":"Iluminação","urgencia":"Esta semana"}'
+Deve responder `{"ok":true}`, aparecer em `/admin` e chegar por email.
