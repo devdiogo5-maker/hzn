@@ -27,7 +27,7 @@ Dados do negócio (telefone, WhatsApp, email): topo de `client/src/App.jsx`.
 Sem o volume, os leads perdem-se a cada novo deploy.
 
 ## Receber os pedidos
-- **Painel:** `https://O-TEU-DOMINIO/admin` (pede o ADMIN_TOKEN) lista os pedidos com botões Ligar e WhatsApp.
+- **Pedidos:** chegam por email e ficam guardados em `DATA_DIR/leads.json`. Consulta protegida: `curl -H "Authorization: Bearer $ADMIN_TOKEN" https://O-TEU-DOMINIO/api/leads`.
 - **Email (recomendado: Resend):** criar conta em resend.com, gerar API key e definir `RESEND_API_KEY` e `NOTIFY_TO`. Para enviar a partir do teu domínio, adicionar o domínio no Resend, criar os registos DNS indicados e definir `MAIL_FROM`. Sem domínio verificado, o Resend só envia para o email da própria conta (suficiente para testar).
 - O Railway pode bloquear SMTP em planos gratuitos/Hobby, por isso o Resend é a opção mais segura.
 

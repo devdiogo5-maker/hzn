@@ -96,7 +96,6 @@ app.get('/api/leads', async (req, res) => {
   try { res.json(JSON.parse(await fs.readFile(DB, 'utf8')).reverse()); } catch { res.json([]); }
 });
 
-app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'admin.html')));
 app.get('/health', (req, res) => res.send('ok'));
 app.use(express.static(DIST));
 app.use((req, res) => res.sendFile(path.join(DIST, 'index.html')));
